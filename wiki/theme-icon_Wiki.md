@@ -1,18 +1,18 @@
-# SigmaOS-SigmaOS-theme-icon Component Wiki
+# SigmaOS-theme-icon Component Wiki
 
 ## Overview
-SigmaOS-SigmaOS-theme-icon provides Icon theme pack (mint-x/y/l) for the SigmaOS operating system. It demonstrates the subsystem and integration within the SigmaOS ecosystem, following the principles of clear abstraction and deterministic initialization.
+SigmaOS-theme-icon provides component for the SigmaOS operating system. It demonstrates the subsystem and integration within the SigmaOS ecosystem, following the principles of clear abstraction and deterministic initialization.
 
 ## Principles
-- Single Responsibility
-- SigmaOS-theme-icon Abstraction
-- Fail-Fast on SigmaOS-theme-icon Initialization Errors
-- Deterministic SigmaOS-theme-icon Setup
-- Clear Abstraction Over SigmaOS-theme-icon APIs
-- Composition over Inheritance for SigmaOS-theme-icon extensions
+- **Single Responsibility**: Each component has a single well-defined purpose
+- **SigmaOS-theme-icon Abstraction**: Clear abstraction over the component's APIs and functionality
+- **Fail-Fast on SigmaOS-theme-icon Initialization Errors**: Fail-fast principle for initialization errors
+- **Deterministic SigmaOS-theme-icon Setup**: Deterministic initialization and configuration
+- **Clear Abstraction Over SigmaOS-theme-icon APIs**: Well-defined, clear APIs
+- **Composition over Inheritance for SigmaOS-theme-icon extensions**: Use composition patterns for extensions
 
 ## Architecture
-SigmaOS-SigmaOS-theme-icon follows a SigmaOS-theme-icon pattern:
+SigmaOS-theme-icon follows a SigmaOS-theme-icon pattern:
 - **SigmaOS-theme-icon Core**: Provides SigmaOS-theme-icon support, SigmaOS-theme-icon management, and SigmaOS-theme-icon tracking
 - **Management**: Supports SigmaOS-theme-icon management, SigmaOS-theme-icon configuration, and SigmaOS-theme-icon lifecycle
 - **Tracking**: Supports SigmaOS-theme-icon status, SigmaOS-theme-icon tracking, and SigmaOS-theme-icon lifecycle
@@ -20,10 +20,10 @@ SigmaOS-SigmaOS-theme-icon follows a SigmaOS-theme-icon pattern:
 
 ## API
 The component provides the following public APIs:
--  - Manage a SigmaOS-theme-icon by given configuration
--  - Register a SigmaOS-theme-icon by given name
--  - Get SigmaOS-theme-icon status and SigmaOS-theme-icon availability
--  - Track SigmaOS-theme-icon management and SigmaOS-theme-icon tracking
+- Manage a SigmaOS-theme-icon by given configuration
+- Register a SigmaOS-theme-icon by given name
+- Get SigmaOS-theme-icon status and SigmaOS-theme-icon availability
+- Track SigmaOS-theme-icon management and SigmaOS-theme-icon tracking
 - Error types for SigmaOS-theme-icon failure scenarios or unsupported SigmaOS-theme-icon types
 
 ## Test Structure (Arrange-Act-ASSERT)
@@ -32,11 +32,8 @@ All tests follow the AAA pattern:
 2. **Act**: Execute the code under test (SigmaOS-theme-icon init, SigmaOS-theme-icon management)
 3. **Assert**: Verify the expected SigmaOS-theme-icon results
 
-Example:
-
-
 ## Development
-- Follows Rust best practices with 
+- Follows best practices with clear abstraction boundaries
 - SigmaOS-theme-icon initialization is best-effort; gracefully degrades on unsupported configurations
 - Comprehensive error types for all SigmaOS-theme-icon failure scenarios
 - Unit tests provided for SigmaOS-theme-icon management and configuration
