@@ -1,10 +1,10 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! SigmaOS-theme-icon — Icon theme pack (mint-x/y/l).
 //!
 //! Implements XDG Icon Theme specification lookup: directory hierarchies, size/scale matching,
 //! theme inheritance chains (fallback to hicolor/Adwaita), and symbolic SVG resolution.
 //!
-//! Inspired by Omarchy's crisp icon indexing, Hyprland's high-DPI scaling,
+//! SigmaOS-native component's crisp icon indexing, Hyprland's high-DPI scaling,
 //! and Catppuccin Mocha's glyph aesthetics.
 //!
 //! Principles: deterministic theme lookup fallback, pure `std`, zero `unsafe`.
