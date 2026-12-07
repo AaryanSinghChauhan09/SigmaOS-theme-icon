@@ -29,7 +29,9 @@ impl fmt::Display for IconThemeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::ThemeNotFound(t) => write!(f, "icon theme '{t}' not found"),
-            Self::IconNotFound { name, size } => write!(f, "icon '{name}' not found for size {size}px"),
+            Self::IconNotFound { name, size } => {
+                write!(f, "icon '{name}' not found for size {size}px")
+            }
             Self::InvalidIndexFile(e) => write!(f, "index.theme parse error: {e}"),
             Self::UnsupportedSize(s) => write!(f, "unsupported icon size: {s}px"),
         }
@@ -89,7 +91,8 @@ impl IconTheme {
     }
 
     pub fn register_icon(&mut self, name: impl Into<String>, size: u32, path: impl AsRef<Path>) {
-        self.icons.insert((name.into(), size), path.as_ref().to_path_buf());
+        self.icons
+            .insert((name.into(), size), path.as_ref().to_path_buf());
     }
 
     pub fn find_exact(&self, name: &str, size: u32) -> Option<&PathBuf> {
@@ -137,7 +140,10 @@ mod tests {
         let missing = theme.find_exact("browser", 48);
 
         // Assert
-        assert_eq!(found, Some(&PathBuf::from("/icons/48x48/apps/terminal.png")));
+        assert_eq!(
+            found,
+            Some(&PathBuf::from("/icons/48x48/apps/terminal.png"))
+        );
         assert_eq!(missing, None);
     }
 
