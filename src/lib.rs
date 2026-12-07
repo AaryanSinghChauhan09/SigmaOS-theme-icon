@@ -23,6 +23,7 @@ pub enum IconThemeError {
     IconNotFound { name: String, size: u32 },
     InvalidIndexFile(String),
     UnsupportedSize(u32),
+    Io(String),
 }
 
 impl fmt::Display for IconThemeError {
@@ -34,6 +35,7 @@ impl fmt::Display for IconThemeError {
             }
             Self::InvalidIndexFile(e) => write!(f, "index.theme parse error: {e}"),
             Self::UnsupportedSize(s) => write!(f, "unsupported icon size: {s}px"),
+            Self::Io(m) => write!(f, "io error: {m}"),
         }
     }
 }
@@ -51,6 +53,34 @@ pub enum IconContext {
     Emblems,
     Places,
     Status,
+}
+
+impl IconContext {
+    /// Parse a context name from index.theme `Context=` values or dir path segments.
+    pub fn parse(s: &str) -> Option<Self> {
+        Some(match s.to_ascii_lowercase().as_str() {
+            "actions" | "action" => Self::Actions,
+            "apps" | "applications" | "app" => Self::Apps,
+            "categories" | "category" => Self::Categories,
+            "devices" | "device" => Self::Devices,
+            "emblems" | "emblem" => Self::Emblems,
+            "places" | "place" => Self::Places,
+            "status" => Self::Status,
+            _ => return None,
+        })
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Actions => "actions",
+            Self::Apps => "apps",
+            Self::Categories => "categories",
+            Self::Devices => "devices",
+            Self::Emblems => "emblems",
+            Self::Places => "places",
+            Self::Status => "status",
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -109,6 +139,165 @@ impl IconTheme {
             .filter(|((n, _), _)| n == name)
             .min_by_key(|((_, sz), _)| (*sz as i32 - desired_size as i32).abs())
             .map(|(_, path)| path)
+    }
+}
+
+impl IconTheme {
+    /// Load a real icon theme directory containing `index.theme`.
+    /// Parses [Icon Theme] metadata and per-directory sections, then scans
+    /// each declared directory for icon files (png/svg/xpm/xbm).
+    pub fn load_dir(theme_dir: impl AsRef<Path>) -> Result<Self, IconThemeError> {
+        let dir = theme_dir.as_ref();
+        let index_path = dir.join("index.theme");
+        let text = std::fs::read_to_string(&index_path)
+            .map_err(|e| IconThemeError::Io(format!("{}: {e}", index_path.display())))?;
+        Self::parse_index(&text, dir)
+    }
+
+    /// Parse index.theme content with theme files rooted at `theme_dir`.
+    pub fn parse_index(text: &str, theme_dir: &Path) -> Result<Self, IconThemeError> {
+        let mut theme: Option<IconTheme> = None;
+        // section name -> collected key/values
+        let mut section: Option<String> = None;
+        let mut section_kv: Vec<(String, String)> = Vec::new();
+        let mut dir_sections: Vec<(String, Vec<(String, String)>)> = Vec::new();
+
+        let flush = |section: &mut Option<String>,
+                     kv: &mut Vec<(String, String)>,
+                     dirs: &mut Vec<(String, Vec<(String, String)>)>| {
+            if let Some(name) = section.take() {
+                dirs.push((name, std::mem::take(kv)));
+            }
+        };
+
+        for raw in text.lines() {
+            let line = raw.trim();
+            if line.is_empty() || line.starts_with('#') || line.starts_with(';') {
+                continue;
+            }
+            if line.starts_with('[') && line.ends_with(']') {
+                flush(&mut section, &mut section_kv, &mut dir_sections);
+                section = Some(line[1..line.len() - 1].to_string());
+                continue;
+            }
+            if let Some(eq) = line.find('=') {
+                let k = line[..eq].trim().to_string();
+                let v = line[eq + 1..].trim().to_string();
+                section_kv.push((k, v));
+            }
+        }
+        flush(&mut section, &mut section_kv, &mut dir_sections);
+
+        for (name, kv) in dir_sections {
+            let get = |key: &str| {
+                kv.iter()
+                    .find(|(k, _)| k.eq_ignore_ascii_case(key))
+                    .map(|(_, v)| v.clone())
+            };
+            if name.eq_ignore_ascii_case("Icon Theme") {
+                let tname = get("Name").unwrap_or_else(|| {
+                    theme_dir
+                        .file_name()
+                        .map(|n| n.to_string_lossy().into_owned())
+                        .unwrap_or_else(|| "unnamed".into())
+                });
+                let mut t = IconTheme::new(tname, get("Comment").unwrap_or_default());
+                if let Some(inh) = get("Inherits") {
+                    t.inherits = inh
+                        .split(',')
+                        .map(|s| s.trim().to_string())
+                        .filter(|s| !s.is_empty())
+                        .collect();
+                }
+                // Fallback: themes that only declare Directories= (no per-dir sections)
+                if let Some(dirs) = get("Directories") {
+                    for rel in dirs.split(',').map(|s| s.trim()).filter(|s| !s.is_empty()) {
+                        let size: u32 = rel
+                            .split(['x', '/'])
+                            .next()
+                            .and_then(|n| n.parse().ok())
+                            .unwrap_or(48);
+                        let ctx = rel
+                            .rsplit('/')
+                            .next()
+                            .and_then(IconContext::parse)
+                            .unwrap_or(IconContext::Apps);
+                        t.directories.push(IconDirectory {
+                            size,
+                            scale: 1,
+                            context: ctx,
+                            path_relative: PathBuf::from(rel),
+                        });
+                    }
+                }
+                theme = Some(t);
+            } else {
+                // Directory section like "48x48/apps" or "16x16@2x/actions"
+                let size: u32 = name
+                    .split(['x', '/'])
+                    .next()
+                    .and_then(|s| s.parse().ok())
+                    .or_else(|| get("Size").and_then(|s| s.parse().ok()))
+                    .unwrap_or(48);
+                let scale: u32 = name
+                    .split('@')
+                    .nth(1)
+                    .and_then(|s| s.trim_end_matches('x').parse().ok())
+                    .or_else(|| get("Scale").and_then(|s| s.parse().ok()))
+                    .unwrap_or(1);
+                let ctx = get("Context")
+                    .and_then(|c| IconContext::parse(&c))
+                    .or_else(|| name.rsplit('/').next().and_then(IconContext::parse))
+                    .unwrap_or(IconContext::Apps);
+                let rel = get("Directory").unwrap_or_else(|| name.clone());
+                if let Some(t) = theme.as_mut() {
+                    t.directories.push(IconDirectory {
+                        size,
+                        scale,
+                        context: ctx,
+                        path_relative: PathBuf::from(rel),
+                    });
+                }
+            }
+        }
+        let mut theme = theme
+            .ok_or_else(|| IconThemeError::Io("index.theme missing [Icon Theme] section".into()))?;
+        // Scan declared directories for icon files.
+        let exts = ["png", "svg", "svgz", "xpm", "xbm"];
+        for d in &theme.directories {
+            let full = theme_dir.join(&d.path_relative);
+            let Ok(rd) = std::fs::read_dir(&full) else {
+                continue;
+            };
+            for item in rd.flatten() {
+                let p = item.path();
+                let is_icon = p
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .map(|e| exts.contains(&e.to_ascii_lowercase().as_str()))
+                    .unwrap_or(false);
+                if !is_icon {
+                    continue;
+                }
+                if let Some(stem) = p.file_stem().and_then(|s| s.to_str()) {
+                    theme.icons.entry((stem.to_string(), d.size)).or_insert(p);
+                }
+            }
+        }
+        Ok(theme)
+    }
+
+    /// Number of registered icons.
+    pub fn icon_count(&self) -> usize {
+        self.icons.len()
+    }
+
+    /// All registered icon names.
+    pub fn icon_names(&self) -> Vec<&str> {
+        let mut names: Vec<&str> = self.icons.keys().map(|(n, _)| n.as_str()).collect();
+        names.sort_unstable();
+        names.dedup();
+        names
     }
 }
 
