@@ -1,10 +1,10 @@
 [package]
-name = "sigmaos-theme-component"
+name = "sigmaos-theme-icon"
 version = "0.1.0"
 edition = "2021"
 authors = ["SigmaOS Team"]
 license = "GPL-3.0-or-later"
-description = "SigmaOS theme component with sophisticated implementation"
+description = "Icon theme pack (mint-x/y/l)"
 
 [dependencies]
 anyhow = "1.0"
