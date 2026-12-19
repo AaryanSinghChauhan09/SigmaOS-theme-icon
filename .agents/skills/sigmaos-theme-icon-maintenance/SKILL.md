@@ -1,6 +1,6 @@
 ---
 name: sigmaos-theme-icon-maintenance
-description: Maintain SigmaOS-theme-icon (system): Icon theme pack (mint-x/y/l)
+description: "Maintain SigmaOS-theme-icon (system): Icon theme pack (mint-x/y/l)"
 ---
 
 # SigmaOS-theme-icon Maintenance & Parity Skill
