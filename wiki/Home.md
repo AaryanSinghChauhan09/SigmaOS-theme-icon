@@ -4,7 +4,7 @@ Icon theme pack (mint-x/y/l)
 
 ## Overview
 
-`SigmaOS-theme-icon` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-theme-icon` — Icon theme pack (mint-x/y/l). It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
