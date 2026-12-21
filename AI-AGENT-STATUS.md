@@ -8,11 +8,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-theme-icon
 - **Description:** Icon theme pack (mint-x/y/l)
-- **Implementation:** Rust crate — 2 source file(s), ~570 LOC
+- **Implementation:** Rust — 2 source file(s), ~570 LOC + 2 shell script(s), ~97 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** no `tests/` dir · **CI workflows:** 2
 - **Last commit:** docs: sync generated status/readme from fleet state (2026-12-21)
-- **Working tree:** clean
+- **Working tree:** 1 uncommitted change(s)
 
 ## Connection status
 
