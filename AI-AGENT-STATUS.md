@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-theme-icon
 - **Description:** Icon theme pack (mint-x/y/l)
-- **Implementation:** Rust — 2 source file(s), ~570 LOC + 2 shell script(s), ~97 LOC
+- **Implementation:** Rust — 2 source file(s), ~570 LOC + 2 shell script(s), ~98 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** no `tests/` dir · **CI workflows:** 2
-- **Last commit:** docs: replace generic wiki overview with real component description (2026-12-21)
+- **Last commit:** fix: define root before repo_of so check resolves deps under set -u (2026-12-22)
 - **Working tree:** clean
 
 ## Connection status
