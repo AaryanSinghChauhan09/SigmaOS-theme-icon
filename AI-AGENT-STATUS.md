@@ -11,7 +11,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** Rust — 2 source file(s), ~570 LOC + 2 shell script(s), ~98 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** no `tests/` dir · **CI workflows:** 2
-- **Last commit:** docs: sync component contract provides and agent status (2026-12-22)
+- **Last commit:** docs: regenerate README from component state (2026-12-23)
 - **Working tree:** clean
 
 ## Connection status
