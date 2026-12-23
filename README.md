@@ -3,7 +3,7 @@
 - **Description:** Icon theme pack (mint-x/y/l)
 - **Language:** Rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 2 source file(s), ~570 non-empty LOC
-- **Tests:** none detected
+- **Tests:** inline/unit tests detected
 - **Provides:** `sigmaos-theme-icon`
 
 ## Next milestone
