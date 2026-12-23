@@ -4,6 +4,7 @@
 - **Language:** Rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 2 source file(s), ~570 non-empty LOC
 - **Tests:** none detected
+- **Provides:** `sigmaos-theme-icon`
 
 ## Next milestone
 
